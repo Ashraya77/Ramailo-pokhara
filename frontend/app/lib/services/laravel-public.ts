@@ -1,6 +1,6 @@
 import "server-only";
 
-import { get as apiGet } from "@/lib/apiClient";
+import { get as apiGet, LaravelApiError } from "@/lib/apiClient";
 
 export type PublicArticle = {
   id: string;
@@ -96,10 +96,7 @@ export async function getPublicArticleBySlug(slug: string): Promise<PublicArticl
 
     return article(response.data);
   } catch (error: unknown) {
-    if (
-      error instanceof Error &&
-      error.message === "API request failed with status 404."
-    ) {
+    if (error instanceof LaravelApiError && error.status === 404) {
       return null;
     }
 
