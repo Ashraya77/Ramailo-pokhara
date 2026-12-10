@@ -1,3 +1,4 @@
+import { BreakingStrip } from "@/components/home/breaking-strip";
 import { ArrowRightIcon } from "lucide-react";
 import Link from "next/link";
 
@@ -5,7 +6,8 @@ import { formatPublicDateShort } from "@/app/lib/public-date";
 import { ui } from "@/app/lib/ui-text";
 import { ArticleImage } from "@/components/public/article-image";
 import type { PublicCategory } from "@/components/public/category-navigation";
-import { cn } from "@/lib/utils";
+import { ArticleCard } from "./article-card";
+export { ArticleCard } from "./article-card";
 
 export type PublicArticleSummary = {
   id: string;
@@ -16,6 +18,7 @@ export type PublicArticleSummary = {
   featuredImageAlt: string | null;
   publishedAt: Date | null;
   views: number;
+  youtubeUrl?: string | null;
   category: {
     id: string;
     name: string;
@@ -117,79 +120,6 @@ export function LeadStory({ article }: { article: PublicArticleSummary }) {
   );
 }
 
-type ArticleCardProps = {
-  article: PublicArticleSummary;
-  variant?: "standard" | "horizontal" | "text";
-};
-
-export function ArticleCard({
-  article,
-  variant = "standard",
-}: ArticleCardProps) {
-  if (variant === "horizontal") {
-    return (
-      <article className="group grid grid-cols-[minmax(0,1fr)_7.25rem] gap-4 border-b border-[var(--public-border)] pb-5 last:border-b-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_9rem]">
-        <div className="min-w-0">
-          <ArticleCategory article={article} />
-          <h3 className="editorial-card-title mt-2 text-xl">
-            <Link href={`/articles/${encodeURIComponent(article.slug)}`}>
-              {article.title}
-            </Link>
-          </h3>
-          <ArticleDate date={article.publishedAt} />
-        </div>
-        <Link href={`/articles/${encodeURIComponent(article.slug)}`} tabIndex={-1}>
-          <ArticleImage
-            src={article.featuredImage}
-            alt={article.featuredImageAlt}
-            title={article.title}
-            sizes="(max-width: 640px) 35vw, (max-width: 1024px) 45vw, 18vw"
-            className="aspect-[4/3] rounded-[2px]"
-          />
-        </Link>
-      </article>
-    );
-  }
-
-  return (
-    <article
-      className={cn(
-        "group",
-        variant === "text" &&
-          "border-b border-[var(--public-border)] pb-5 last:border-b-0 last:pb-0",
-      )}
-    >
-      {variant === "standard" ? (
-        <Link href={`/articles/${encodeURIComponent(article.slug)}`} tabIndex={-1}>
-          <ArticleImage
-            src={article.featuredImage}
-            alt={article.featuredImageAlt}
-            title={article.title}
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="aspect-[4/3] rounded-[2px]"
-          />
-        </Link>
-      ) : null}
-      <div className={variant === "standard" ? "mt-4" : undefined}>
-        <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <ArticleCategory article={article} />
-          <ArticleDate date={article.publishedAt} />
-        </div>
-        <h3 className="editorial-card-title">
-          <Link href={`/articles/${encodeURIComponent(article.slug)}`}>
-            {article.title}
-          </Link>
-        </h3>
-        {variant === "standard" && article.excerpt ? (
-          <p className="mt-2 line-clamp-2 text-sm leading-6 text-[var(--public-muted)]">
-            {article.excerpt}
-          </p>
-        ) : null}
-      </div>
-    </article>
-  );
-}
-
 export function CompactArticleRow({
   article,
   index,
@@ -198,60 +128,10 @@ export function CompactArticleRow({
   index?: number;
 }) {
   return (
-    <article className="group grid grid-cols-[auto_minmax(0,1fr)] gap-4 border-b border-[var(--public-border)] py-4 first:pt-0 last:border-b-0 last:pb-0">
-      {index ? (
-        <span aria-hidden="true" className="editorial-rank">
-          {String(index).padStart(2, "0")}
-        </span>
-      ) : (
-        <span aria-hidden="true" className="mt-2 size-1.5 bg-[var(--public-accent)]" />
-      )}
-      <div className="min-w-0">
-        <h3 className="font-editorial text-lg leading-[1.35] font-bold">
-          <Link
-            className="text-[var(--public-ink)] no-underline transition-colors group-hover:text-[var(--public-accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--public-accent)]"
-            href={`/articles/${encodeURIComponent(article.slug)}`}
-          >
-            {article.title}
-          </Link>
-        </h3>
-        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
-          <ArticleCategory article={article} />
-          <ArticleDate date={article.publishedAt} />
-        </div>
-      </div>
-    </article>
-  );
-}
-
-export function BreakingStrip({
-  articles,
-}: {
-  articles: readonly PublicArticleSummary[];
-}) {
-  if (articles.length === 0) return null;
-
-  return (
-    <section aria-label="ताजा खबर" className="breaking-strip">
-      <div className="public-container flex min-w-0 items-stretch">
-        <p className="breaking-label">ताजा खबर</p>
-        <div className="min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <ul className="flex min-w-max items-center gap-8 px-5 py-2.5">
-            {articles.map((article) => (
-              <li key={article.id} className="flex items-center gap-3 text-sm font-semibold">
-                <span aria-hidden="true" className="size-1.5 bg-current" />
-                <Link
-                  className="no-underline transition-colors hover:text-[var(--public-accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-                  href={`/articles/${encodeURIComponent(article.slug)}`}
-                >
-                  {article.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </section>
+    <div className="flex items-start gap-3 border-b border-border py-3 first:pt-0 last:border-b-0">
+      {index && <span aria-hidden="true" className="editorial-rank">{String(index).padStart(2, "0")}</span>}
+      <ArticleCard article={article} variant="text" />
+    </div>
   );
 }
 
@@ -261,11 +141,16 @@ export function PopularNewsList({
   articles: readonly PublicArticleSummary[];
 }) {
   return (
-    <div className="grid gap-x-10 md:grid-cols-2">
+    <ol className="divide-y divide-border">
       {articles.map((article, index) => (
-        <CompactArticleRow key={article.id} article={article} index={index + 1} />
+        <li key={article.id} className="grid grid-cols-[2ch_minmax(0,1fr)] items-baseline gap-3 py-3">
+          <span aria-hidden="true" className="font-heading text-2xl font-semibold tabular-nums text-primary/65">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <ArticleCard article={article} variant="text" />
+        </li>
       ))}
-    </div>
+    </ol>
   );
 }
 
@@ -340,7 +225,7 @@ export async function HomepageNews({ data }: { data: HomepageNewsData }) {
 
   return (
     <>
-      <BreakingStrip articles={data.breaking} />
+      <BreakingStrip articles={data.breaking.length ? data.breaking : data.latest} breaking={data.breaking.length > 0} />
       <div className="public-container flex flex-col gap-14 py-8 sm:gap-16 sm:py-10 lg:gap-20 lg:py-12">
         {data.lead ? (
           <section aria-label="प्रमुख समाचार" className="editorial-main-grid">

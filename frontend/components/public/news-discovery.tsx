@@ -41,7 +41,7 @@ export function DiscoveryPageHeader({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
         <div className="min-w-0 max-w-4xl">
           <p className="editorial-kicker">{eyebrow}</p>
-          <h1 className="font-editorial mt-2 [overflow-wrap:anywhere] text-4xl leading-none font-black tracking-[-0.045em] sm:text-6xl lg:text-7xl">
+          <h1 className="font-editorial mt-2 [overflow-wrap:anywhere] text-news-article leading-snug font-bold">
             {title}
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-7 text-[var(--public-muted)] sm:text-lg">
@@ -64,9 +64,9 @@ export function ArticleListingGrid({
   articles: readonly PublicArticleSummary[];
 }) {
   return (
-    <div className="grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+    <div className={`grid gap-x-7 gap-y-8 ${articles.length === 1 ? "category-solo" : articles.length === 2 ? "md:grid-cols-2" : "md:grid-cols-2 lg:grid-cols-3"}`}>
       {articles.map((article) => (
-        <ArticleCard key={article.id} article={article} />
+        <ArticleCard key={article.id} article={article} variant={articles.length === 1 ? "featured" : "standard"} />
       ))}
     </div>
   );

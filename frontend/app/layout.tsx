@@ -1,23 +1,22 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Noto_Sans_Devanagari } from "next/font/google";
+import { Inter, Mukta, Noto_Serif_Devanagari } from "next/font/google";
 
 import { siteConfig } from "@/app/lib/site-config";
 
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const notoSansDevanagari = Noto_Sans_Devanagari({
-  variable: "--font-nepali",
+const mukta = Mukta({
+  variable: "--font-mukta",
   subsets: ["devanagari"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const reading = Noto_Serif_Devanagari({
+  variable: "--font-noto-serif",
+  subsets: ["devanagari"],
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -47,7 +46,7 @@ export default async function RootLayout({
   return (
     <html
       lang="ne"
-      className={`${geistSans.variable} ${geistMono.variable} ${notoSansDevanagari.variable} h-full antialiased`}
+      className={`${inter.variable} ${mukta.variable} ${reading.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

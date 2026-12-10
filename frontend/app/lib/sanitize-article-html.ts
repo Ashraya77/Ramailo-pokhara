@@ -19,18 +19,28 @@ const allowedTags = [
   "a",
   "code",
   "pre",
-  "br",
+  "br", "b", "i", "sub", "sup", "figure", "figcaption", "img", "video", "source",
+  "table", "caption", "thead", "tbody", "tfoot", "tr", "th", "td",
 ] as const;
 
 export function sanitizeArticleHtml(html: string): string {
   return sanitizeHtml(html, {
     allowedTags: [...allowedTags],
     allowedAttributes: {
+      img: ["src", "alt", "width", "height", "loading"],
+      video: ["src", "controls", "preload", "poster", "width", "height"],
+      source: ["src", "type"],
+      th: ["colspan", "rowspan", "scope"],
+      td: ["colspan", "rowspan"],
+      ol: ["start", "reversed"],
       a: ["href", "target", "rel"],
     },
     allowedSchemes: ["http", "https", "mailto", "tel"],
+    allowedSchemesByTag: { img: ["https", "http"], video: ["https", "http"], source: ["https", "http"] },
     allowProtocolRelative: false,
     transformTags: {
+      img: sanitizeHtml.simpleTransform("img", { loading: "lazy" }),
+      video: sanitizeHtml.simpleTransform("video", { controls: "", preload: "metadata" }),
       a: (_tagName, attributes) => {
         const opensNewTab = attributes.target === "_blank";
 

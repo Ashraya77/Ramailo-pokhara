@@ -75,9 +75,10 @@ export function ArticleImage({
           preload={priority}
         />
       ) : externalImage ? (
-        // No trusted remote host is configured, so valid external URLs bypass next/image.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Image
+          fill
+          unoptimized
+          sizes={sizes}
           src={externalImage}
           alt={accessibleAlt}
           loading={priority ? "eager" : "lazy"}

@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 
 import { listHomepageCategories, listPublicArticles } from "@/app/lib/services/laravel-public";
 
+import { stripHtmlToText } from "@/app/lib/text";
 import { siteConfig } from "@/app/lib/site-config";
 import { getSiteStructuredData } from "@/app/lib/structured-data";
 import { CategorySection } from "@/components/home/category-section";
+import { BreakingStrip } from "@/components/home/breaking-strip";
 import { HomeBanner } from "@/components/home/HomeBanner";
-import { MainNewsSection } from "@/components/home/homepage-sections";
 import {
   type PublicArticleSummary,
 } from "@/components/public/homepage-news";
@@ -34,12 +35,12 @@ export const metadata: Metadata = {
   },
 };
 
-function takeUnique(
-  articles: readonly PublicArticleSummary[],
+function takeUnique<T extends PublicArticleSummary>(
+  articles: readonly T[],
   used: Set<string>,
   limit: number,
-): PublicArticleSummary[] {
-  const selected: PublicArticleSummary[] = [];
+): T[] {
+  const selected: T[] = [];
 
   for (const article of articles) {
     if (used.has(article.id)) continue;
@@ -64,10 +65,30 @@ export default async function HomePage() {
 
   const used = new Set<string>(latestFeaturedStories.map((article) => article.id));
   const leadPool = [...featuredResult.articles, ...latestResult.articles];
-  const lead = takeUnique(leadPool, used, 1)[0] ?? null;
+  // Preserve the CMS lead choice from the previous featured section.
+  const lead = takeUnique(leadPool, used, 1)[0] ?? leadPool[0];
+  const openingWords = lead && !lead.excerpt?.trim()
+    ? stripHtmlToText(lead.content ?? "").split(/\s+/, 33)
+    : [];
+  const excerpt = lead?.excerpt?.trim() || openingWords.slice(0, 32).join(" ")
+    + (openingWords.length > 32 ? "…" : "");
   const secondary = takeUnique(leadPool, used, 3);
-  const breaking = takeUnique(breakingResult.articles, used, 6);
-  const sidebar = takeUnique(latestResult.articles, used, 5);
+  const flagged = breakingResult.articles.filter(article => article.isBreaking);
+  takeUnique(flagged, used, 6);
+  // Keep the sidebar's existing story selection while allowing the strip to
+  // include breaking stories already featured elsewhere on the homepage.
+  const stripArticles = flagged.length ? flagged : latestResult.articles;
+  const latest = takeUnique(
+    [...latestFeaturedStories.filter(article => article.id !== lead?.id),
+      ...latestResult.articles.filter(article => !used.has(article.id))],
+    new Set<string>(),
+    5,
+  );
+  const frontPageIds = new Set([
+    ...(lead ? [lead] : []), ...secondary, ...latest, ...stripArticles.slice(0, 6),
+  ].map(article => article.id));
+  const categoryIds = new Set(homepageCategories
+    .find(category => category.slug === "maltimidiyaa")?.articles.map(article => article.id));
   const categories = homepageCategories
     .map((category) => {
       const publicCategory: PublicCategory = {
@@ -76,24 +97,24 @@ export default async function HomePage() {
         color: category.color,
       };
 
-      return {
-        category: publicCategory,
-        articles: category.articles,
-      };
+      if (category.slug === "maltimidiyaa") {
+        return { category: publicCategory, articles: category.articles };
+      }
+      const available = takeUnique(category.articles, new Set(categoryIds), 6);
+      const fresh = available.filter(article => !frontPageIds.has(article.id));
+      // Keep a populated category discoverable even if all its stories led the page.
+      const articles = fresh.length ? fresh : available.slice(0, 1);
+      articles.forEach(article => categoryIds.add(article.id));
+      return { category: publicCategory, articles };
     })
     .filter((section) => section.articles.length > 0);
 
   return (
     <>
       <JsonLd data={getSiteStructuredData()} />
-      <HomeBanner latestArticles={latestFeaturedStories} />
-      <MainNewsSection
-        breaking={breaking}
-        lead={lead}
-        secondary={secondary}
-        sidebar={sidebar}
-      />
-      <div className="public-container flex flex-col gap-14 py-8 sm:gap-16 sm:py-10 lg:gap-20 lg:py-12">
+      <BreakingStrip articles={stripArticles.slice(0, 6).map(({ slug, title }) => ({ slug, title }))} breaking={flagged.length > 0} />
+      {lead && <HomeBanner lead={{ ...lead, excerpt }} supporting={secondary} latest={latest} />}
+      <div className="public-container editorial-section-stack py-[var(--section-space)]">
         {categories.map(({ category, articles }, index) => (
           <CategorySection
             key={category.slug}

@@ -2,9 +2,9 @@ import { formatPublicDate, hasMeaningfulUpdate } from "@/app/lib/public-date";
 import { ui } from "@/app/lib/ui-text";
 
 type ArticleMetaProps = {
-  authorName: string;
+  authorName?: string;
   publishedAt: Date;
-  updatedAt: Date;
+  updatedAt?: Date | null;
   views: number;
 };
 
@@ -15,14 +15,14 @@ export async function ArticleMeta({
   views,
 }: ArticleMetaProps) {
   const viewFormatter = new Intl.NumberFormat("ne-NP-u-nu-deva");
-  const showUpdatedAt = hasMeaningfulUpdate(publishedAt, updatedAt);
+  const showUpdatedAt = updatedAt && hasMeaningfulUpdate(publishedAt, updatedAt);
 
   return (
-    <dl className="flex flex-wrap gap-x-6 gap-y-3 text-xs tracking-wide text-[var(--public-muted)]">
-      <div className="flex gap-1.5">
+    <dl className="my-4 flex flex-wrap items-baseline gap-x-5 gap-y-2 text-news-metadata text-muted-foreground">
+      {authorName?.trim() && <div className="flex gap-1.5">
         <dt className="font-bold uppercase">{ui.articleAuthor}</dt>
         <dd className="font-bold text-[var(--public-ink)]">{authorName}</dd>
-      </div>
+      </div>}
       <div className="flex gap-1">
         <dt className="sr-only">{ui.articlePublished}</dt>
         <dd>
@@ -41,10 +41,10 @@ export async function ArticleMeta({
           </dd>
         </div>
       ) : null}
-      <div className="flex gap-1">
+      {Number.isFinite(views) && <div className="flex gap-1">
         <dt className="font-bold uppercase">{ui.articleViews}</dt>
         <dd>{viewFormatter.format(views)}</dd>
-      </div>
+      </div>}
     </dl>
   );
 }

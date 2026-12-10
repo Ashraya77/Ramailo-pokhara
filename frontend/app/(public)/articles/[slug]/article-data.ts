@@ -5,6 +5,7 @@ import { cache } from "react";
 import {
   getPublicArticleBySlug,
   listLatestPublicArticles,
+  listPublicArticles,
   listRelatedPublicArticles,
 } from "@/app/lib/services/laravel-public";
 
@@ -16,5 +17,10 @@ export const getRelatedArticlePageData = cache(
 );
 
 export const getLatestArticleSidebarData = cache(
-  async (articleId: string) => listLatestPublicArticles(articleId, 6),
+  async (articleId: string) => listLatestPublicArticles(articleId, 16),
 );
+
+export const getMostReadSidebarData = cache(async () => {
+  const result = await listPublicArticles({ limit: 16, sort: "views", order: "desc" });
+  return result.articles.filter(story => story.views > 0);
+});

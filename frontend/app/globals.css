@@ -6,12 +6,29 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --text-news-lead: var(--size-lead);
+  --text-news-lead--line-height: 1.5;
+  --text-news-article: var(--size-article);
+  --text-news-article--line-height: 1.5;
+  --text-news-section: var(--size-section);
+  --text-news-section--line-height: 1.5;
+  --text-news-featured: var(--size-featured);
+  --text-news-featured--line-height: 1.5;
+  --text-news-card: var(--size-card);
+  --text-news-card--line-height: 1.5;
+  --text-news-compact: var(--size-compact);
+  --text-news-compact--line-height: 1.5;
+  --text-news-body: var(--size-body);
+  --text-news-body--line-height: 1.85;
+  --text-news-metadata: var(--size-metadata);
+  --text-news-metadata--line-height: 1.5;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
-  --font-editorial: var(--font-editorial);
+  --font-sans: var(--ui-family);
+  --color-surface: var(--card);
+  --font-heading: var(--ui-family);
+  --font-editorial: var(--ui-family);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -51,6 +68,8 @@
 }
 
 :root {
+  --ui-family: var(--font-inter), var(--font-mukta), "Nirmala UI", sans-serif;
+  --reading-family: var(--font-inter), var(--font-noto-serif), "Nirmala UI", serif;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -132,57 +151,59 @@
 }
 
 @layer components {
-  .admin-font {
-    font-family:
-      var(--font-geist-sans), "Noto Sans Devanagari", "Nirmala UI", Mangal,
-      sans-serif;
+  .public-shell {
+    --background: #faf9f6;
+    --card: #ffffff;
+    --foreground: #171717;
+    --primary: #142d4e;
+    --accent: #b91c2c;
+    --border: #e5e7eb;
+    --muted-foreground: #6b7280;
+    --primary-foreground: var(--card);
+    --accent-foreground: var(--card);
+    --ring: var(--primary);
+    --radius: 0.25rem;
+    --public-background: var(--background);
+    --public-surface: var(--card);
+    --public-ink: var(--foreground);
+    --public-muted: var(--muted-foreground);
+    --public-accent: var(--primary);
+    --public-accent-dark: var(--primary);
+    --public-breaking: var(--accent);
+    --public-border: var(--border);
+    --public-border-strong: color-mix(in srgb, var(--border), var(--primary) 18%);
+    background: var(--background);
+    color: var(--foreground);
+    overflow-wrap: break-word;
   }
 
-  .public-shell {
-    --background: var(--public-background);
-    --foreground: var(--public-ink);
-    --card: var(--public-background);
-    --card-foreground: var(--public-ink);
-    --primary: var(--public-accent);
-    --primary-foreground: #ffffff;
-    --secondary: var(--public-surface);
-    --secondary-foreground: var(--public-ink);
-    --muted: var(--public-surface);
-    --muted-foreground: var(--public-muted);
-    --accent: var(--public-surface);
-    --accent-foreground: var(--public-accent-dark);
-    --destructive: var(--public-breaking);
-    --border: var(--public-border);
-    --ring: var(--public-accent);
-    --public-background: #ffffff;
-    --public-ink: #111111;
-    --public-muted: #6b7280;
-    --public-accent: #155eef;
-    --public-accent-dark: #0b2a5b;
-    --public-border: #e5e7eb;
-    --public-border-strong: #d1d5db;
-    --public-surface: #f7f8fa;
-    --public-breaking: #dc2626;
-    --font-sans: var(--font-nepali), var(--font-geist-sans), "Nirmala UI", sans-serif;
-    --font-editorial: var(--font-nepali), Georgia, "Times New Roman", "Noto Serif Devanagari",
-      "Nirmala UI", serif;
-    background-color: var(--public-background);
-    color: var(--public-ink);
+  .public-shell :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--card);
   }
 
   .public-container {
-    width: min(100% - 2rem, 86rem);
+    width: min(calc(100% - 2 * var(--page-gutter)), 90rem);
+    min-width: 0;
     margin-inline: auto;
   }
 
-  .font-editorial {
-    font-family: var(--font-editorial);
+  .editorial-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--page-columns), minmax(0, 1fr));
+    gap: var(--page-gutter);
+  }
+
+  .editorial-section-stack {
+    display: grid;
+    gap: var(--section-space);
   }
 
   .editorial-kicker {
     color: var(--public-accent);
     font-size: 0.68rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.15em;
     line-height: 1.3;
     text-transform: uppercase;
@@ -199,12 +220,8 @@
   }
 
   .editorial-section-title {
-    margin-top: 0.2rem;
-    font-family: var(--font-editorial);
-    font-size: clamp(1.8rem, 3vw, 2.5rem);
-    font-weight: 800;
-    letter-spacing: -0.035em;
-    line-height: 1.05;
+    @apply text-news-section font-heading font-bold;
+    overflow-wrap: anywhere;
   }
 
   .editorial-more-link {
@@ -215,7 +232,7 @@
     padding-bottom: 0.15rem;
     color: var(--public-muted);
     font-size: 0.7rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -233,7 +250,7 @@
   .editorial-category-link {
     color: var(--public-accent);
     font-size: 0.66rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.1em;
     line-height: 1.3;
     text-transform: uppercase;
@@ -246,26 +263,17 @@
   .editorial-date {
     display: inline-block;
     color: var(--public-muted);
-    font-size: 0.68rem;
-    line-height: 1.4;
+    @apply text-news-metadata;
   }
 
   .editorial-lead-title {
+    @apply text-news-lead font-heading font-bold;
     overflow-wrap: anywhere;
-    font-family: var(--font-editorial);
-    font-size: clamp(2.25rem, 4vw, 4.5rem);
-    font-weight: 900;
-    letter-spacing: -0.05em;
-    line-height: 0.98;
   }
 
   .editorial-card-title {
+    @apply text-news-card font-heading font-bold;
     overflow-wrap: anywhere;
-    font-family: var(--font-editorial);
-    font-size: clamp(1.35rem, 2vw, 1.7rem);
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    line-height: 1.16;
   }
 
   .editorial-lead-title a,
@@ -281,30 +289,10 @@
   .editorial-rank {
     min-width: 2.25rem;
     color: var(--public-accent);
-    font-family: var(--font-editorial);
+    font-family: var(--ui-family);
     font-size: 1.55rem;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1;
-  }
-
-  .breaking-strip {
-    overflow: hidden;
-    border-bottom: 1px solid var(--public-border-strong);
-    background: var(--public-breaking);
-    color: #ffffff;
-  }
-
-  .breaking-label {
-    display: flex;
-    flex: none;
-    align-items: center;
-    padding-inline: 0.85rem;
-    border-right: 1px solid rgb(255 255 255 / 35%);
-    background: var(--public-ink);
-    font-size: 0.68rem;
-    font-weight: 900;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
   }
 
   .editorial-main-grid {
@@ -327,35 +315,166 @@
     background-size: 20px 20px;
   }
 
-  .article-prose {
-    font-family: Georgia, "Times New Roman", "Noto Serif Devanagari", serif;
-    font-size: 1.12rem;
-    line-height: 1.85;
-  }
-
-  .article-prose > p:first-of-type::first-letter {
-    float: left;
-    margin: 0.08em 0.12em 0 0;
-    color: var(--public-accent);
-    font-size: 4.2em;
-    font-weight: 800;
-    line-height: 0.75;
-  }
 }
 
-@media (min-width: 40rem) {
-  .public-container {
-    width: min(100% - 3rem, 86rem);
-  }
+/* The typography plugin supplies prose defaults in the utilities layer. */
+.article-prose {
+  @apply text-news-body;
+  font-family: var(--reading-family);
 }
 
 @media (min-width: 64rem) {
-  .public-container {
-    width: min(100% - 4rem, 86rem);
-  }
-
   .editorial-main-grid {
     grid-template-columns: minmax(0, 1.7fr) minmax(17rem, 0.78fr) minmax(15rem, 0.62fr);
     gap: 1.75rem;
   }
 }
+
+:root {
+  --page-gutter: 1rem;
+  --page-columns: 4;
+  --section-space: 2rem;
+  --size-lead: 2.125rem;
+  --size-article: 2.125rem;
+  --size-section: 1.75rem;
+  --size-featured: 1.625rem;
+  --size-card: 1.4375rem;
+  --size-compact: 1.25rem;
+  --size-body: 1.25rem;
+  --size-metadata: 0.875rem;
+}
+
+@media (min-width: 48rem) {
+  :root { --page-gutter: 1.5rem; }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --page-gutter: 2rem;
+    --page-columns: 12;
+    --section-space: 3.5rem;
+    --size-lead: 3.125rem;
+    --size-article: 3.0rem;
+    --size-section: 2.125rem;
+    --size-featured: 2.0rem;
+    --size-card: 1.5625rem;
+    --size-compact: 1.375rem;
+    --size-body: 1.375rem;
+    --size-metadata: 0.9375rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-shell, .public-shell *, .public-shell *::before, .public-shell *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer components {
+  .masthead-link {
+    @apply inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-lg md:text-xl font-semibold transition-colors hover:text-primary focus-visible:-outline-offset-4;
+  }
+  .masthead-link[aria-current="page"],
+  .masthead-link[data-active="true"] {
+    @apply border-accent text-primary;
+  }
+}
+
+@layer components {
+  .front-page {
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .front-support, .front-latest {
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+  }
+
+  @media (min-width: 48rem) {
+    .front-page:has(.front-support) {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+    .front-support {
+      border-top: 0;
+      border-left: 1px solid var(--border);
+      padding: 0 0 0 1rem;
+    }
+    .front-latest { grid-column: 1 / -1; }
+    .front-latest ul { columns: 2; column-gap: 2rem; }
+    .front-latest li { break-inside: avoid; }
+  }
+
+  @media (min-width: 64rem) {
+    .front-page { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .front-page:has(.front-support) { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .front-lead { grid-column: span 9; grid-row: 1; }
+    .front-lead:only-child { grid-column: 3 / span 8; }
+    .front-page:has(.front-support) .front-lead { grid-column: 4 / -1; }
+    .front-page:has(.front-support):has(.front-latest) .front-lead { grid-column: 4 / span 6; }
+    .front-support {
+      grid-column: 1 / span 3;
+      grid-row: 1;
+      border-left: 0;
+      border-right: 1px solid var(--border);
+      padding: 0 1rem 0 0;
+    }
+    .front-latest {
+      grid-column: 10 / -1;
+      grid-row: 1;
+      border-top: 0;
+      border-left: 1px solid var(--border);
+      padding: 0 0 0 1rem;
+    }
+    .front-latest ul { columns: auto; }
+  }
+}
+
+@media (min-width: 48rem) {
+  .category-solo > article {
+    display: grid;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: 2rem;
+  }
+  .category-solo > article > :first-child { margin-bottom: 0; }
+}
+/* Keep the opening photograph prominent and subsequent photos compact on phones. */
+@media (max-width: 47.999rem) {
+  .category-collection > :is([data-card="standard"], [data-card="multimedia"]) ~ article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 5.5rem;
+    align-items: start;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+  .category-collection > article ~ article:is([data-card="standard"], [data-card="multimedia"]) > :first-child {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
+}
+
+/* Set the booked creative's width / height ratio on the slot before it loads. */
+.advertisement-slot {
+  width: 100%;
+  max-width: var(--ad-width, 100%);
+  min-width: 0;
+  aspect-ratio: var(--ad-aspect-ratio, auto);
+  margin: var(--section-space) auto;
+  overflow: hidden;
+}
+.advertisement-slot :is(img, video, iframe) {
+  display: block;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.advertisement-slot :is(img, video) { height: auto; }
+.advertisement-slot iframe { width: 100%; height: 100%; border: 0; }

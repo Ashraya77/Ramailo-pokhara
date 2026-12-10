@@ -12,6 +12,8 @@ import {
   type NewsArticleStructuredData,
 } from "@/app/lib/structured-data";
 
+import { ArticleActions, ReadingProgress } from "@/components/public/article-reading-tools";
+import "./reading.css";
 import { ArticleContent } from "@/components/public/article-content";
 import { ArticleHeader } from "@/components/public/article-header";
 import { ArticleImage } from "@/components/public/article-image";
@@ -23,6 +25,7 @@ import { YouTubeEmbed } from "@/components/public/youtube-embed";
 import {
   getArticlePageData,
   getLatestArticleSidebarData,
+  getMostReadSidebarData,
   getRelatedArticlePageData,
 } from "./article-data";
 
@@ -46,7 +49,7 @@ export async function generateMetadata({
     article.metaDescription ?? article.excerpt ?? siteConfig.description;
 
   const canonicalUrl = new URL(
-    `/articles/${encodeURIComponent(article.slug)}`,
+    `/articles/${encodeURIComponent(article.slug)}/`,
     siteConfig.url,
   );
 
@@ -77,8 +80,8 @@ export async function generateMetadata({
       siteName: siteConfig.name,
       locale: siteConfig.locale,
       publishedTime: article.publishedAt.toISOString(),
-      modifiedTime: article.updatedAt.toISOString(),
-      authors: [article.author.name],
+      modifiedTime: article.updatedAt?.getTime() > 0 ? article.updatedAt.toISOString() : undefined,
+      authors: article.author?.name?.trim() ? [article.author.name] : undefined,
       section: article.category.name,
       images: image ? [{ url: image, alt: imageAlt }] : undefined,
     },
@@ -112,15 +115,26 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     notFound();
   }
 
-  const [relatedArticles, latestArticles] = await Promise.all([
+  const [relatedResult, latestResult, popularResult] = await Promise.allSettled([
     getRelatedArticlePageData(article.id, article.category.id),
     getLatestArticleSidebarData(article.id),
+    getMostReadSidebarData(),
   ]);
+  const relatedArticles = relatedResult.status === "fulfilled" ? relatedResult.value : [];
+  const excluded = new Set([article.id, ...relatedArticles.map(story => story.id)]);
+  const recent = latestResult.status === "fulfilled"
+    ? latestResult.value.filter(story => !excluded.has(story.id)) : [];
+  const ranked = popularResult.status === "fulfilled"
+    ? popularResult.value.filter(story => !excluded.has(story.id)) : [];
+  const popularArticles = ranked.slice(0, 4);
+  const rankedIds = new Set(popularArticles.map(story => story.id));
+  const latestArticles = recent.filter(story => !rankedIds.has(story.id)).slice(0, 4);
+  const hasSidebar = Boolean(latestArticles.length || popularArticles.length);
 
   const publishedAt = article.publishedAt;
 
   const canonicalUrl = new URL(
-    `/articles/${encodeURIComponent(article.slug)}`,
+    `/articles/${encodeURIComponent(article.slug)}/`,
     siteConfig.url,
   );
 
@@ -140,12 +154,9 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     headline: article.title,
     description,
     datePublished: publishedAt.toISOString(),
-    dateModified: article.updatedAt.toISOString(),
+    dateModified: article.updatedAt?.getTime() > 0 ? article.updatedAt.toISOString() : undefined,
     mainEntityOfPage: canonicalUrl.href,
-    author: {
-      "@type": "Person",
-      name: article.author.name,
-    },
+    author: article.author?.name?.trim() ? { "@type": "Person", name: article.author.name } : undefined,
     publisher: getOrganizationNode(),
     articleSection: article.category.name,
     inLanguage: siteConfig.locale,
@@ -170,63 +181,36 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
 
   return (
-    <article className="bg-background">
+    <>
       <JsonLd data={articleStructuredData} />
       <JsonLd data={breadcrumbStructuredData} />
-
-      {/* Article heading */}
-      <section className="public-container pt-8 sm:pt-12 lg:pt-14">
-        <div className="mx-auto max-w-6xl">
-          <ArticleHeader
-            article={{
-              ...article,
-              publishedAt,
-            }}
-          />
-        </div>
-      </section>
-
-      <section className="public-container mt-8 sm:mt-10 lg:mt-12">
-        <div className="mx-auto max-w-6xl">
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start xl:gap-12">
-          <div className="min-w-0">
-            {article.featuredImage ? (
-              <div className="overflow-hidden rounded-xl">
-                <ArticleImage
-                  src={article.featuredImage}
-                  alt={article.featuredImageAlt}
-                  title={article.title}
-                  priority
-                  sizes="(max-width: 1024px) 100vw, (max-width: 1440px) 72vw, 1100px"
-                />
-              </div>
-            ) : null}
-
-            <div className="py-10 sm:py-12 lg:py-14">
-              {article.youtubeUrl ? (
-                <div className="mb-10">
-                  <YouTubeEmbed
-                    url={article.youtubeUrl}
-                    articleTitle={article.title}
-                  />
-                </div>
-              ) : null}
-
-              <ArticleContent html={article.content} />
-            </div>
-          </div>
-
-          <div className="min-w-0 lg:sticky lg:top-24">
-            <LatestNewsSidebar articles={latestArticles} />
+      <ReadingProgress />
+      <div className="public-container py-5 md:py-9">
+        <div className={`mx-auto grid items-start gap-8 xl:gap-12 ${hasSidebar
+          ? "max-w-[72rem] lg:grid-cols-[minmax(0,48rem)_minmax(17.5rem,20rem)]"
+          : "max-w-3xl"}`}>
+          <article id="reading-article" className="mx-auto w-full min-w-0 max-w-3xl">
+            <ArticleHeader article={{ ...article, publishedAt }} />
+            <ArticleActions key={article.id} title={article.title} url={canonicalUrl.href} />
+            {article.featuredImage && (
+              <figure className="reading-photo mb-6">
+                <ArticleImage src={article.featuredImage} alt={article.featuredImageAlt}
+                  title={article.title} priority sizes="(min-width: 1280px) 768px, (min-width: 1024px) 65vw, (min-width: 800px) 768px, 100vw"
+                  className="aspect-[3/2] rounded-none bg-background" />
+              </figure>
+            )}
+            {article.youtubeUrl && (
+              <div className="mb-6"><YouTubeEmbed url={article.youtubeUrl} articleTitle={article.title} /></div>
+            )}
+            <ArticleContent html={article.content} />
+          </article>
+          <div className="min-w-0 lg:mt-14 empty:hidden">
+            <LatestNewsSidebar latest={latestArticles} popular={popularArticles} />
           </div>
         </div>
-        </div>
-      </section>
-
+      </div>
       <RelatedNewsSection articles={relatedArticles} />
-
-     
-    </article>
+    </>
   );
 }
 

@@ -1,56 +1,39 @@
-import Image from "next/image";
 import Link from "next/link";
-
+import { Search } from "lucide-react";
 import { formatPublicDateShort } from "@/app/lib/public-date";
 import { ui } from "@/app/lib/ui-text";
-import { CategoryNavigation } from "@/components/public/category-navigation";
-import type { PublicCategory } from "@/components/public/category-navigation";
-import { MobileNavigation } from "@/components/public/mobile-navigation";
+import { siteConfig } from "@/app/lib/site-config";
+import { CategoryNavigation, type PublicCategory } from "./category-navigation";
+import { MobileNavigation } from "./mobile-navigation";
+import { Brand, HeaderSearch, SocialLinks } from "./masthead-parts";
 
-type SiteHeaderProps = {
-  categories: readonly PublicCategory[];
-};
-
-export async function SiteHeader({ categories }: SiteHeaderProps) {
-  const currentDate = formatPublicDateShort(new Date());
+export function SiteHeader({ categories }: { categories: readonly PublicCategory[] }) {
+  const categoryLinks = categories.map(({ slug, name }) => ({
+    href: `/category/${encodeURIComponent(slug)}`, label: name,
+  }));
 
   return (
     <>
-      <header className="site-header sticky top-0 z-50 bg-[var(--public-accent)] md:bg-background md:static">
-        <div />
-        <div className="public-container flex min-h-24 items-center justify-between gap-2 py-4 flex-nowrap md:min-h-36 md:justify-center">
-          <Link
-            href="/"
-            aria-label={ui.navHome}
-            className="flex min-w-0 items-center gap-2 sm:gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:focus-visible:outline-[var(--public-accent)]"
-          >
-            <Image
-              src="/logo.jpeg"
-              alt=""
-              width={144}
-              height={144}
-              className="h-16 w-16 shrink-0 object-contain sm:h-20 sm:w-20 lg:h-28 lg:w-28"
-              priority
-            />
-
-            <span className="flex min-w-0 flex-col items-center">
-              <span className="font-devanagari text-[1.45rem] leading-none whitespace-nowrap font-black tracking-[-0.02em] text-white md:text-[var(--public-ink)] sm:text-[2.2rem] lg:text-[2.8rem]">
-                रमाइलो{" "}
-                <span className="text-white md:text-[var(--public-accent)]">पोखरा</span>
-                .com
-              </span>
-              <span className="mt-1 py-1 text-center text-sm font-semibold text-white/80 md:text-[var(--public-muted)]">
-                {currentDate}
-              </span>
-            </span>
-          </Link>
-          <div className="shrink-0 md:hidden"><MobileNavigation categories={categories} /></div>
+      <header className="hidden bg-background md:block">
+        <div className="bg-primary text-primary-foreground">
+          <div className="public-container flex h-8 items-center justify-between text-news-metadata">
+            <span>{formatPublicDateShort(new Date())}</span>
+            <SocialLinks compact />
+          </div>
+        </div>
+        <div className="public-container grid h-24 grid-cols-[1fr_auto_1fr] items-center gap-4">
+          <div className="col-start-2"><Brand /></div>
+          <div className="w-full max-w-48 justify-self-end"><HeaderSearch /></div>
         </div>
       </header>
-
-      {categories.length > 0 && (
-        <CategoryNavigation categories={categories} />
-      )}
+      <div data-public-navigation className="sticky top-0 z-40 bg-background">
+        <div className="public-container grid h-[60px] grid-cols-[1fr_auto_1fr] items-center md:hidden">
+          <MobileNavigation links={[...siteConfig.navigation, ...categoryLinks]} />
+          <Brand compact />
+          <Link href="/search" aria-label={ui.searchLabel} className="grid size-11 place-items-center justify-self-end"><Search size={21} /></Link>
+        </div>
+        <CategoryNavigation links={[siteConfig.navigation[0], ...categoryLinks]} />
+      </div>
     </>
   );
 }

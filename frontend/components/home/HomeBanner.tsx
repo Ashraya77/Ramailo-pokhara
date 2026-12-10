@@ -1,109 +1,86 @@
-import { Clock3Icon } from "lucide-react";
 import Link from "next/link";
 
-import { formatPublicDateShort } from "@/app/lib/public-date";
+import { formatPublicDate } from "@/app/lib/public-date";
 import { ui } from "@/app/lib/ui-text";
 import { ArticleImage } from "@/components/public/article-image";
-import { CategoryBadge, type PublicArticleSummary } from "@/components/public/homepage-news";
+import type { PublicArticleSummary as Story } from "@/components/public/homepage-news";
 
-type HomeBannerProps = {
-  latestArticles: readonly PublicArticleSummary[];
-};
+function articleUrl(story: Story) {
+  return `/articles/${encodeURIComponent(story.slug)}`;
+}
 
-export function HomeBanner({ latestArticles }: HomeBannerProps) {
-  if (latestArticles.length === 0) {
-    return null;
-  }
+function Published({ story }: { story: Story }) {
+  return story.publishedAt && (
+    <time dateTime={story.publishedAt.toISOString()} className="block text-news-metadata text-muted-foreground">
+      {formatPublicDate(story.publishedAt)}
+    </time>
+  );
+}
 
-  const topStories = latestArticles.slice(0, 3);
-
+function Topic({ story }: { story: Story }) {
   return (
-    <section
-      aria-label={ui.homeBannerTitle}
-      className="mx-auto w-full max-w-[94rem] px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12"
-    >
-      <div className="border-t border-[var(--public-border-strong)] pt-7 sm:pt-9 lg:pt-11">
-        <div className="mx-auto max-w-[68.75rem]">
-          <p className="text-center text-[0.68rem] font-bold tracking-[0.12em] text-[var(--public-muted)] uppercase">
-            {ui.homeBannerTitle}
-          </p>
-        </div>
-      </div>
+    <Link href={`/category/${encodeURIComponent(story.category.slug)}`}
+      className="text-base font-semibold text-accent hover:underline">
+      {story.category.name}
+    </Link>
+  );
+}
 
-      {topStories.map((article, index) => (
-        <article key={article.id} className="pt-5 sm:pt-6">
-          <div className="mx-auto max-w-[68.75rem]">
-            <h2 className="font-editorial text-center text-[clamp(2.2rem,4.5vw,4.4rem)] leading-[1.12] font-bold tracking-[-0.045em] text-[var(--public-ink)]">
-              <Link
-                href={`/articles/${encodeURIComponent(article.slug)}`}
-                className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--public-accent)]"
-              >
-                {article.title}
+export function HomeBanner({ lead, supporting, latest }: {
+  lead: Story;
+  supporting: readonly Story[];
+  latest: readonly Story[];
+}) {
+  return (
+    <section aria-labelledby="home-lead" className="public-container front-page py-5 md:py-7">
+      <article className="front-lead min-w-0">
+        <Link href={articleUrl(lead)} aria-label={lead.title} className="block">
+          <ArticleImage src={lead.featuredImage} alt={lead.featuredImageAlt} title={lead.title} priority
+            sizes="(min-width: 1344px) 620px, (min-width: 1024px) 49vw, (min-width: 768px) 63vw, 100vw"
+            className="aspect-video rounded-none" />
+        </Link>
+        <div className="mt-3"><Topic story={lead} /></div>
+        <h1 id="home-lead" className="mt-1 text-news-lead leading-[1.32] font-bold [overflow-wrap:anywhere]">
+          <Link className="transition-colors hover:text-primary" href={articleUrl(lead)}>{lead.title}</Link>
+        </h1>
+        {lead.excerpt && <p className="mt-2 line-clamp-3 text-lg leading-relaxed [overflow-wrap:anywhere]">{lead.excerpt}</p>}
+        <div className="mt-3"><Published story={lead} /></div>
+      </article>
+
+      {supporting.length > 0 && (
+        <div className="front-support min-w-0 divide-y divide-border">
+          {supporting.map((story, index) => (
+            <article key={story.id} className="py-4 first:pt-0 last:pb-0">
+              <Link href={articleUrl(story)} className="group grid grid-cols-[minmax(0,1fr)_5.5rem] items-start gap-3 sm:grid-cols-[minmax(0,1fr)_7rem] md:grid-cols-[minmax(0,1fr)_4.5rem]">
+                <h2 className={`${index === 0 ? "lg:col-span-full" : ""} text-news-card leading-snug md:text-news-compact xl:text-news-card font-semibold [overflow-wrap:anywhere] transition-colors group-hover:text-primary`}>{story.title}</h2>
+                <div className={index === 0 ? "lg:order-first lg:col-span-full" : ""}>
+                  <ArticleImage src={story.featuredImage} alt="" sizes={index === 0 ? "(min-width: 1344px) 295px, (min-width: 1024px) 23vw, 100px" : "100px"}
+                    className={index === 0 ? "aspect-[4/3] rounded-none lg:aspect-video" : "aspect-[4/3] rounded-none"} />
+                </div>
               </Link>
-            </h2>
+            </article>
+          ))}
+        </div>
+      )}
 
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[0.75rem] text-[var(--public-muted)] sm:text-[0.82rem]">
-              <span className="inline-flex items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className="flex size-6 items-center justify-center rounded-full border border-[var(--public-border)] font-semibold text-[var(--public-accent)]"
-                >
-                  RP
-                </span>
-                <span>रामाइलो पोखरा</span>
-              </span>
-              <span aria-hidden="true" className="text-[var(--public-border-strong)]/45">
-                •
-              </span>
-              <CategoryBadge category={article.category} />
-              {article.publishedAt ? (
-                <>
-                  <span aria-hidden="true" className="text-[var(--public-border-strong)]/45">
-                    •
-                  </span>
-                  <time
-                    dateTime={article.publishedAt.toISOString()}
-                    className="inline-flex items-center gap-1.5"
-                  >
-                    <Clock3Icon aria-hidden="true" className="size-3.5" />
-                    {formatPublicDateShort(article.publishedAt)}
-                  </time>
-                </>
-              ) : null}
-            </div>
+      {latest.length > 0 && (
+        <aside aria-labelledby="home-latest" className="front-latest min-w-0">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 border-b border-primary pb-2">
+            <h2 id="home-latest" className="text-2xl font-bold text-primary">{ui.articleLatest}</h2>
+            <Link href="/news" className="text-sm font-medium text-primary hover:underline">{ui.articleViewAll}</Link>
           </div>
-
-          <div className="mt-6 sm:mt-7 lg:mt-8">
-            <Link
-              href={`/articles/${encodeURIComponent(article.slug)}`}
-              className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--public-accent)]"
-            >
-              <div className="mx-auto max-w-[72rem]">
-                <ArticleImage
-                  src={article.featuredImage}
-                  alt={article.featuredImageAlt}
-                  title={article.title}
-                  priority={index === 0}
-                  sizes="(max-width: 768px) 100vw, (max-width: 1536px) 78vw, 1152px"
-                  className="aspect-[16/8.5] rounded-[2px] border border-[var(--public-border-strong)]"
-                />
-              </div>
-            </Link>
-          </div>
-
-          {article.excerpt ? (
-            <div className="mx-auto mt-5 max-w-[62.5rem]">
-              <p className="text-center text-sm leading-7 text-[var(--public-muted)] sm:text-base">
-                {article.excerpt}
-              </p>
-            </div>
-          ) : null}
-
-          {index < topStories.length - 1 ? (
-            <div className="mx-auto mt-6 max-w-[68.75rem] border-b border-[var(--public-border)]" />
-          ) : null}
-        </article>
-      ))}
+          <ul className="divide-y divide-border">
+            {latest.map(story => (
+              <li key={story.id} className="py-3">
+                <Published story={story} />
+                <h3 className="mt-1 text-news-compact font-semibold [overflow-wrap:anywhere]">
+                  <Link href={articleUrl(story)} className="transition-colors hover:text-primary">{story.title}</Link>
+                </h3>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
     </section>
   );
 }

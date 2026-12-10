@@ -31,9 +31,9 @@ export type NewsArticleStructuredData = {
   headline: string;
   description: string;
   datePublished: string;
-  dateModified: string;
+  dateModified?: string;
   mainEntityOfPage: string;
-  author: PersonNode;
+  author?: PersonNode;
   publisher: OrganizationNode;
   articleSection: string;
   inLanguage: string;

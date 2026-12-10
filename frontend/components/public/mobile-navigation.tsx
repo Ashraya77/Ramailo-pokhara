@@ -1,85 +1,40 @@
 "use client";
 
-import { MenuIcon } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
-
-import { siteConfig } from "@/app/lib/site-config";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { ui } from "@/app/lib/ui-text";
-import type { PublicCategory } from "@/components/public/category-navigation";
-import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Brand, HeaderSearch, SocialLinks } from "./masthead-parts";
+import { isCurrentLink, type NavigationLink } from "./category-navigation";
 
-type MobileNavigationProps = {
-  categories: readonly PublicCategory[];
-};
-
-const focusRing =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--public-accent)]";
-
-export function MobileNavigation({ categories }: MobileNavigationProps) {
+export function MobileNavigation({ links }: { links: readonly NavigationLink[] }) {
   const [open, setOpen] = useState(false);
-
-  const closeMenu = () => setOpen(false);
-
+  const pathname = usePathname();
+  useEffect(() => {
+    const desktop = matchMedia("(min-width: 48rem)");
+    const closeOnDesktop = () => { if (desktop.matches) setOpen(false); };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger
-        render={
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="h-12 w-12 rounded-none text-white hover:bg-white/10 focus-visible:outline-white"
-            aria-label={ui.navOpen}
-            aria-expanded={open}
-          />
-        }
-      >
-        <MenuIcon size={36} strokeWidth={2.75} />
-      </SheetTrigger>
-      <SheetContent
-        side="right"
-        className="public-shell flex w-[88vw] max-w-sm flex-col rounded-none bg-background p-0 text-foreground"
-      >
-        <SheetHeader className="border-t-[3px] border-white border-b border-white/20 bg-[var(--public-accent)] px-6 py-7">
-          <SheetTitle className="font-editorial text-2xl font-black text-white">{siteConfig.name}</SheetTitle>
-          <SheetDescription className="text-white/70">{ui.tagline}</SheetDescription>
-        </SheetHeader>
-        <nav aria-label={ui.navMobile} className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
-          <p className="editorial-kicker mb-3 text-foreground/60">{ui.navNavigate}</p>
-          <ul className="flex flex-col">
-            {siteConfig.navigation.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  onClick={closeMenu}
-                  className={`font-editorial block border-b border-border py-3 text-xl font-bold text-foreground hover:text-[var(--public-accent)] ${focusRing}`}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-            {categories.map((category) => (
-              <li key={category.slug}>
-                <Link
-                  href={`/category/${encodeURIComponent(category.slug)}`}
-                  onClick={closeMenu}
-                  className={`block border-b border-border py-3 text-sm font-semibold text-foreground/70 hover:text-[var(--public-accent)] ${focusRing}`}
-                >
-                  {category.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
+      <SheetTrigger aria-label={ui.navOpen} className="grid size-11 place-items-center"><Menu /></SheetTrigger>
+      <SheetContent side="left" showCloseButton={false} aria-describedby={undefined}
+        className="public-shell gap-0 overflow-y-auto overscroll-contain p-0 shadow-none data-[side=left]:w-[min(90vw,24rem)] motion-reduce:transition-none"
+        onClick={event => { if ((event.target as Element).closest("a")) setOpen(false); }}>
+        <SheetTitle className="sr-only">{ui.navMobile}</SheetTitle>
+        <div className="flex items-center justify-between border-b border-border p-3">
+          <Brand compact /><SheetClose aria-label="मेनु बन्द गर्नुहोस्" className="grid size-11 place-items-center"><X /></SheetClose>
+        </div>
+        <div className="px-5 py-4"><HeaderSearch /></div>
+        <nav aria-label={ui.navMobile} className="px-5">
+          {links.map(item => <Link key={item.href} href={item.href}
+            aria-current={isCurrentLink(pathname, item.href) ? "page" : undefined}
+            className="flex min-h-11 items-center border-b border-border py-2 text-xl font-semibold aria-[current=page]:text-accent">{item.label}</Link>)}
         </nav>
+        <div className="mt-auto px-4 py-3"><SocialLinks /></div>
       </SheetContent>
     </Sheet>
   );
