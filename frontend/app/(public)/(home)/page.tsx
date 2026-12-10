@@ -11,7 +11,7 @@ import {
   type PublicArticleSummary,
 } from "@/components/public/homepage-news";
 import type { PublicCategory } from "@/components/public/category-navigation";
-import { JsonLd } from "@/components/public/json-ld";
+import { JsonLd } from "@/components/json-ld";
 
 const homeUrl = new URL("/", siteConfig.url);
 
