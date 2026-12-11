@@ -17,7 +17,7 @@ import {
   Pagination,
   parsePageParam,
 } from "@/components/public/news-discovery";
-import { JsonLd } from "@/components/json-ld";
+import { JsonLd } from "@/components/public/json-ld";
 
 const ARTICLES_PER_PAGE = 12;
 
